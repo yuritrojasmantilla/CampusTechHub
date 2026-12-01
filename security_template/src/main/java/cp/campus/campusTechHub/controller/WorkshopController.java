@@ -1,0 +1,75 @@
+package cp.campus.campusTechHub.controller;
+
+
+import cp.campus.campusTechHub.dto.WorkshopRequest;
+import cp.campus.campusTechHub.dto.WorkshopResponse;
+import cp.campus.campusTechHub.service.WorkshopService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import java.net.URI;
+import java.util.List;
+
+
+@RestController
+@RequestMapping("/api/workshops")
+@Tag (name= "Workshops", description = "Creation, querying and management of workshops")
+public class WorkshopController {
+
+
+    private final WorkshopService workshopService;
+
+    public WorkshopController(WorkshopService workshopService){
+        this.workshopService = workshopService;
+    }
+
+    @PostMapping
+    @Operation(summary = "Create a workshop", description = "Publishes a new workshop with initial status SCHEDULED")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Workshop created",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = WorkshopResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid data"
+                    // schema
+            )
+    })
+    public ResponseEntity<WorkshopResponse> create(@Valid @RequestBody WorkshopRequest request){
+        WorkshopResponse result = workshopService.create(request);
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(result.id())
+                .toUri();
+        return ResponseEntity.created(location).body(result);
+    }
+
+    @GetMapping
+    @Operation(summary = "List workshops", description = "Returns all workshops with their total and available seats")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "List of workshops"
+            )
+    })
+    public ResponseEntity<List<WorkshopResponse>> findAll(){
+        return ResponseEntity.ok(workshopService.findAll());
+    }
+
+
+}
