@@ -7,6 +7,7 @@ import cp.campus.campusTechHub.entity.WorkshopStatus;
 import cp.campus.campusTechHub.repository.WorkshopRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -20,12 +21,12 @@ public class WorkshopService {
 
     private final WorkshopRepository workshopRepository;
 
-    public WorkshopService(WorkshopRepository workshopRepository){
+    public WorkshopService(WorkshopRepository workshopRepository) {
         this.workshopRepository = workshopRepository;
     }
 
     @Transactional
-    public WorkshopResponse create(@NotNull @Valid WorkshopRequest request){
+    public WorkshopResponse create(@NotNull @Valid WorkshopRequest request) {
         Workshop workshop = new Workshop(
                 request.title().strip(),
                 request.description().strip(),
@@ -40,18 +41,18 @@ public class WorkshopService {
 
     }
 
-    public List<WorkshopResponse> findAll(WorkshopStatus status, String category){
+    public List<WorkshopResponse> findAll(WorkshopStatus status, String category) {
         boolean hasStatus = status != null;
         boolean hasCategory = category != null && !category.isBlank();
         List<Workshop> workshops;
 
-        if (hasStatus  && hasCategory){
-            workshops = workshopRepository.findByStatusAndCategoryIgnoreCase(status,category.strip());
-        } else if(hasStatus){
+        if (hasStatus && hasCategory) {
+            workshops = workshopRepository.findByStatusAndCategoryIgnoreCase(status, category.strip());
+        } else if (hasStatus) {
             workshops = workshopRepository.findByStatus(status);
         } else if (hasCategory) {
             workshops = workshopRepository.findByCategoryIgnoreCase(category.strip());
-        }else {
+        } else {
             workshops = workshopRepository.findAll();
         }
 
@@ -62,6 +63,15 @@ public class WorkshopService {
                 .toList();
     }
 
+    public WorkshopResponse findById(@NotNull @Positive Long id){
+        return toResponse(findWorkshop(id));
+    }
+
+
+    private Workshop findWorkshop(Long id) {
+        return workshopRepository.findById(id)
+                .orElseThrow();
+    }
 
     private WorkshopResponse toResponse(Workshop workshop){
         return new WorkshopResponse(

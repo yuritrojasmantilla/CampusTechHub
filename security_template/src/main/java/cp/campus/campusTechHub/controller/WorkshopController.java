@@ -73,5 +73,15 @@ public class WorkshopController {
         return ResponseEntity.ok(workshopService.findAll(status,category));
     }
 
+    @GetMapping("/{id}")
+    @Operation(summary = "Get a workshop by id", description = "Returns a workshop with its total and available seats")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Workshop found"),
+            @ApiResponse(responseCode = "404", description = "Workshop not found")
+    })
+    public ResponseEntity<WorkshopResponse> findById(@PathVariable Long id){
+        return ResponseEntity.ok(workshopService.findById(id));
+    }
+
 
 }

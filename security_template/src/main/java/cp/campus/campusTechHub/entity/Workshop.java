@@ -69,4 +69,8 @@ public class  Workshop {
     public void changeStatus(WorkshopStatus newStatus){
         this.status = newStatus;
     }
+
+
+
+
 }
