@@ -73,6 +73,20 @@ public class WorkshopService {
                 .orElseThrow();
     }
 
+    @Transactional
+    public WorkshopResponse update (@NotNull @Positive Long id,@NotNull @Valid WorkshopRequest request){
+        Workshop workshop = findWorkshop(id);
+        workshop.update(
+                request.title().strip(),
+                request.description().strip(),
+                request.mentor().strip(),
+                request.category().strip(),
+                request.dateTime(),
+                request.maxCapacity());
+
+        return toResponse(workshop);
+    }
+
     private WorkshopResponse toResponse(Workshop workshop){
         return new WorkshopResponse(
                 workshop.getId(),

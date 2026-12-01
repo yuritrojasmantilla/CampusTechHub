@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import org.aspectj.apache.bcel.generic.RET;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -77,11 +78,16 @@ public class WorkshopController {
     @Operation(summary = "Get a workshop by id", description = "Returns a workshop with its total and available seats")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Workshop found"),
+            @ApiResponse(responseCode = "400", description = "Invalid data"),
             @ApiResponse(responseCode = "404", description = "Workshop not found")
     })
     public ResponseEntity<WorkshopResponse> findById(@PathVariable Long id){
         return ResponseEntity.ok(workshopService.findById(id));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<WorkshopResponse> update(@PathVariable Long id, @Valid @RequestBody WorkshopRequest request){
+        return ResponseEntity.ok(workshopService.update(id,request));
+    }
 
 }
