@@ -46,7 +46,7 @@ public class Workshop {
         this.category = category;
         this.dateTime = dateTime;
         this.maxCapacity = maxCapacity;
-        this.status = WorkshopStatus.PROGRAMADO;
+        this.status = WorkshopStatus.SCHEDULED;
     }
 
 }
