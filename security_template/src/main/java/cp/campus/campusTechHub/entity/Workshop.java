@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Table(name = "workshops")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Workshop {
+public class  Workshop {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,4 +49,24 @@ public class Workshop {
         this.status = WorkshopStatus.SCHEDULED;
     }
 
+    public void update(
+        String title,
+        String description,
+        String mentor,
+        String category,
+        LocalDateTime dateTime,
+        Integer maxCapacity
+    ){
+      this.title=title;
+      this.description=description;
+      this.mentor = mentor;
+      this.category = category;
+      this.dateTime = dateTime;
+      this.maxCapacity = maxCapacity;
+
+    }
+
+    public void changeStatus(WorkshopStatus newStatus){
+        this.status = newStatus;
+    }
 }
