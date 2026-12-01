@@ -3,6 +3,7 @@ package cp.campus.campusTechHub.service;
 import cp.campus.campusTechHub.dto.WorkshopRequest;
 import cp.campus.campusTechHub.dto.WorkshopResponse;
 import cp.campus.campusTechHub.entity.Workshop;
+import cp.campus.campusTechHub.entity.WorkshopStatus;
 import cp.campus.campusTechHub.repository.WorkshopRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -39,9 +40,23 @@ public class WorkshopService {
 
     }
 
-    public List<WorkshopResponse> findAll(){
-        return workshopRepository
-                .findAll()
+    public List<WorkshopResponse> findAll(WorkshopStatus status, String category){
+        boolean hasStatus = status != null;
+        boolean hasCategory = category != null && !category.isBlank();
+        List<Workshop> workshops;
+
+        if (hasStatus  && hasCategory){
+            workshops = workshopRepository.findByStatusAndCategoryIgnoreCase(status,category.strip());
+        } else if(hasStatus){
+            workshops = workshopRepository.findByStatus(status);
+        } else if (hasCategory) {
+            workshops = workshopRepository.findByCategoryIgnoreCase(category.strip());
+        }else {
+            workshops = workshopRepository.findAll();
+        }
+
+
+        return workshops
                 .stream()
                 .map(this::toResponse)
                 .toList();

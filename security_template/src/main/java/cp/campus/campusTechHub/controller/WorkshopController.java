@@ -3,6 +3,7 @@ package cp.campus.campusTechHub.controller;
 
 import cp.campus.campusTechHub.dto.WorkshopRequest;
 import cp.campus.campusTechHub.dto.WorkshopResponse;
+import cp.campus.campusTechHub.entity.WorkshopStatus;
 import cp.campus.campusTechHub.service.WorkshopService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -67,8 +68,9 @@ public class WorkshopController {
                     description = "List of workshops"
             )
     })
-    public ResponseEntity<List<WorkshopResponse>> findAll(){
-        return ResponseEntity.ok(workshopService.findAll());
+    public ResponseEntity<List<WorkshopResponse>> findAll(@RequestParam(required = false) WorkshopStatus status,
+                                                          @RequestParam(required = false) String category){
+        return ResponseEntity.ok(workshopService.findAll(status,category));
     }
 
 
