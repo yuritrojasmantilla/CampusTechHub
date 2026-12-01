@@ -2,6 +2,7 @@ package cp.campus.campusTechHub.service;
 
 import cp.campus.campusTechHub.dto.WorkshopRequest;
 import cp.campus.campusTechHub.dto.WorkshopResponse;
+import cp.campus.campusTechHub.dto.WorkshopStatusRequest;
 import cp.campus.campusTechHub.entity.Workshop;
 import cp.campus.campusTechHub.entity.WorkshopStatus;
 import cp.campus.campusTechHub.repository.WorkshopRepository;
@@ -83,6 +84,16 @@ public class WorkshopService {
                 request.category().strip(),
                 request.dateTime(),
                 request.maxCapacity());
+
+        return toResponse(workshop);
+    }
+
+    @Transactional
+    public WorkshopResponse changeStatus (@NotNull @Positive Long id,@NotNull @Valid WorkshopStatusRequest request){
+        Workshop workshop = findWorkshop(id);
+        workshop.changeStatus(
+                request.status()
+        );
 
         return toResponse(workshop);
     }

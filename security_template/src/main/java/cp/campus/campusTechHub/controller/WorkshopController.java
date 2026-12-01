@@ -3,6 +3,7 @@ package cp.campus.campusTechHub.controller;
 
 import cp.campus.campusTechHub.dto.WorkshopRequest;
 import cp.campus.campusTechHub.dto.WorkshopResponse;
+import cp.campus.campusTechHub.dto.WorkshopStatusRequest;
 import cp.campus.campusTechHub.entity.WorkshopStatus;
 import cp.campus.campusTechHub.service.WorkshopService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -86,8 +87,28 @@ public class WorkshopController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update a workshop", description = "Replaces the information of an existing workshop. The status is not modified")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Workshop updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid data"),
+            @ApiResponse(responseCode = "404", description = "Workshop not found")
+    })
     public ResponseEntity<WorkshopResponse> update(@PathVariable Long id, @Valid @RequestBody WorkshopRequest request){
         return ResponseEntity.ok(workshopService.update(id,request));
     }
+
+
+    @PatchMapping("/{id}/status")
+    @Operation(summary = "Change workshop status", description = "Updates only the operational status of a workshop")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Status updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid status"),
+            @ApiResponse(responseCode = "404", description = "Workshop not found")
+    })
+    public ResponseEntity<WorkshopResponse> changeStatus(@PathVariable Long id,
+                                                         @Valid @RequestBody WorkshopStatusRequest request){
+        return ResponseEntity.ok(workshopService.changeStatus(id,request));
+    }
+
 
 }
