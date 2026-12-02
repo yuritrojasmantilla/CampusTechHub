@@ -29,10 +29,10 @@ public class UserService {
         User user = new User();
         user.setName(request.name().strip());
         user.setEmail(email);
-        user.setRol(request.rol());
+        user.setRole(request.role());
         user.setPassword(passwordEncoder.encode(request.password()));
         User saved = userRepository.save(user);
-        return new UserResponse(saved.getId(), saved.getName(), saved.getEmail(), saved.getRol());
+        return new UserResponse(saved.getId(), saved.getName(), saved.getEmail(), saved.getRole());
     }
 
     //@Transactional
