@@ -3,12 +3,14 @@ package cp.campus.campusTechHub.service;
 import cp.campus.campusTechHub.dto.UserRequest;
 import cp.campus.campusTechHub.dto.UserResponse;
 import cp.campus.campusTechHub.entity.User;
+import cp.campus.campusTechHub.exceptions.BusinessRuleException;
 import cp.campus.campusTechHub.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
-import java.util.Locale;
+
 
 @Service
 public class UserService {
@@ -24,7 +26,7 @@ public class UserService {
     public UserResponse create(UserRequest request){
         String email=request.email().strip().toLowerCase();
         if (userRepository.existsByEmail(email)){
-            throw new IllegalArgumentException("A user with --" + email + "-- already exists");
+            throw new BusinessRuleException("A user with --" + email + "-- already exists");
         }
         User user = new User();
         user.setName(request.name().strip());
@@ -32,11 +34,15 @@ public class UserService {
         user.setRole(request.role());
         user.setPassword(passwordEncoder.encode(request.password()));
         User saved = userRepository.save(user);
-        return new UserResponse(saved.getId(), saved.getName(), saved.getEmail(), saved.getRole());
+        return toResponse(saved);
     }
 
-    //@Transactional
-    //public UserResponse findAll(UserRequest request){
+    @Transactional(readOnly = true)
+    public List<UserResponse> findAll(){
+        return userRepository.findAll().stream().map(this::toResponse).toList();
+    }
 
-    //}
+    private UserResponse toResponse(User user){
+        return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole());
+    }
 }
