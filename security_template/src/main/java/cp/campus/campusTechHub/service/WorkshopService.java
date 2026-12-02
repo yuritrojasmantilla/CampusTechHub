@@ -1,0 +1,116 @@
+package cp.campus.campusTechHub.service;
+
+import cp.campus.campusTechHub.dto.WorkshopRequest;
+import cp.campus.campusTechHub.dto.WorkshopResponse;
+import cp.campus.campusTechHub.dto.WorkshopStatusRequest;
+import cp.campus.campusTechHub.entity.Workshop;
+import cp.campus.campusTechHub.entity.WorkshopStatus;
+import cp.campus.campusTechHub.repository.WorkshopRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
+
+@Service
+@Validated
+@Transactional(readOnly = true)
+public class WorkshopService {
+
+    private final WorkshopRepository workshopRepository;
+
+    public WorkshopService(WorkshopRepository workshopRepository) {
+        this.workshopRepository = workshopRepository;
+    }
+
+    @Transactional
+    public WorkshopResponse create(@NotNull @Valid WorkshopRequest request) {
+        Workshop workshop = new Workshop(
+                request.title().strip(),
+                request.description().strip(),
+                request.mentor().strip(),
+                request.category().strip(),
+                request.dateTime(),
+                request.maxCapacity());
+
+        Workshop saved = workshopRepository.save(workshop);
+
+        return toResponse(saved);
+
+    }
+
+    public List<WorkshopResponse> findAll(WorkshopStatus status, String category) {
+        boolean hasStatus = status != null;
+        boolean hasCategory = category != null && !category.isBlank();
+        List<Workshop> workshops;
+
+        if (hasStatus && hasCategory) {
+            workshops = workshopRepository.findByStatusAndCategoryIgnoreCase(status, category.strip());
+        } else if (hasStatus) {
+            workshops = workshopRepository.findByStatus(status);
+        } else if (hasCategory) {
+            workshops = workshopRepository.findByCategoryIgnoreCase(category.strip());
+        } else {
+            workshops = workshopRepository.findAll();
+        }
+
+
+        return workshops
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public WorkshopResponse findById(@NotNull @Positive Long id){
+        return toResponse(findWorkshop(id));
+    }
+
+
+    private Workshop findWorkshop(Long id) {
+        return workshopRepository.findById(id)
+                .orElseThrow();
+    }
+
+    @Transactional
+    public WorkshopResponse update (@NotNull @Positive Long id,@NotNull @Valid WorkshopRequest request){
+        Workshop workshop = findWorkshop(id);
+        workshop.update(
+                request.title().strip(),
+                request.description().strip(),
+                request.mentor().strip(),
+                request.category().strip(),
+                request.dateTime(),
+                request.maxCapacity());
+
+        return toResponse(workshop);
+    }
+
+    @Transactional
+    public WorkshopResponse changeStatus (@NotNull @Positive Long id,@NotNull @Valid WorkshopStatusRequest request){
+        Workshop workshop = findWorkshop(id);
+        workshop.changeStatus(
+                request.status()
+        );
+
+        return toResponse(workshop);
+    }
+
+    private WorkshopResponse toResponse(Workshop workshop){
+        return new WorkshopResponse(
+                workshop.getId(),
+                workshop.getTitle(),
+                workshop.getDescription(),
+                workshop.getMentor(),
+                workshop.getCategory(),
+                workshop.getDateTime(),
+                workshop.getMaxCapacity(),
+                workshop.getStatus(),
+                0,
+                workshop.getMaxCapacity()
+        );
+    }
+
+}
