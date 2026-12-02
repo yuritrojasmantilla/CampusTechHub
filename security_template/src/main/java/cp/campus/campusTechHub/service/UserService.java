@@ -32,7 +32,7 @@ public class UserService {
         user.setName(request.name().strip());
         user.setEmail(email);
         user.setRole(request.role());
-        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
         User saved = userRepository.save(user);
         return toResponse(saved);
     }
