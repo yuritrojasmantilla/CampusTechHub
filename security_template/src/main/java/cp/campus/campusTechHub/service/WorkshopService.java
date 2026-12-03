@@ -5,6 +5,7 @@ import cp.campus.campusTechHub.dto.WorkshopResponse;
 import cp.campus.campusTechHub.dto.WorkshopStatusRequest;
 import cp.campus.campusTechHub.entity.Workshop;
 import cp.campus.campusTechHub.entity.WorkshopStatus;
+import cp.campus.campusTechHub.exceptions.ResourceNotFoundException;
 import cp.campus.campusTechHub.repository.WorkshopRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -71,7 +72,7 @@ public class WorkshopService {
 
     private Workshop findWorkshop(Long id) {
         return workshopRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new ResourceNotFoundException("Workshop not found with id " + id));
     }
 
     @Transactional
