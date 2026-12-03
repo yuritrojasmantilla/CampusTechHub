@@ -1,6 +1,6 @@
 package cp.campus.campusTechHub.dto;
 
-import cp.campus.campusTechHub.entity.Rol;
+import cp.campus.campusTechHub.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,6 +17,6 @@ public record UserRequest (
         String password,
 
         @NotNull
-        Rol rol
+        Role role
 ){
 }
