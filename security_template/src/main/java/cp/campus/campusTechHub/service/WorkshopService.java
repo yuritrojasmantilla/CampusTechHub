@@ -3,9 +3,11 @@ package cp.campus.campusTechHub.service;
 import cp.campus.campusTechHub.dto.WorkshopRequest;
 import cp.campus.campusTechHub.dto.WorkshopResponse;
 import cp.campus.campusTechHub.dto.WorkshopStatusRequest;
+import cp.campus.campusTechHub.entity.EnrollmentStatus;
 import cp.campus.campusTechHub.entity.Workshop;
 import cp.campus.campusTechHub.entity.WorkshopStatus;
 import cp.campus.campusTechHub.exceptions.ResourceNotFoundException;
+import cp.campus.campusTechHub.repository.EnrollmentRepository;
 import cp.campus.campusTechHub.repository.WorkshopRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -22,9 +24,11 @@ import java.util.List;
 public class WorkshopService {
 
     private final WorkshopRepository workshopRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
-    public WorkshopService(WorkshopRepository workshopRepository) {
+    public WorkshopService(WorkshopRepository workshopRepository,EnrollmentRepository enrollmentRepository) {
         this.workshopRepository = workshopRepository;
+        this.enrollmentRepository = enrollmentRepository;
     }
 
     @Transactional
@@ -100,6 +104,10 @@ public class WorkshopService {
     }
 
     private WorkshopResponse toResponse(Workshop workshop){
+        Long occupied = enrollmentRepository.countByWorkshopIdAndStatus(workshop.getId(), EnrollmentStatus.ACTIVE);
+        int occupiedSeats = occupied.intValue();
+        int availableSeats = workshop.getMaxCapacity() - occupiedSeats;
+
         return new WorkshopResponse(
                 workshop.getId(),
                 workshop.getTitle(),
@@ -109,8 +117,8 @@ public class WorkshopService {
                 workshop.getDateTime(),
                 workshop.getMaxCapacity(),
                 workshop.getStatus(),
-                0,
-                workshop.getMaxCapacity()
+                occupiedSeats,
+                availableSeats
         );
     }
 
