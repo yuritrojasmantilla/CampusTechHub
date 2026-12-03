@@ -6,6 +6,7 @@ import cp.campus.campusTechHub.dto.WorkshopStatusRequest;
 import cp.campus.campusTechHub.entity.EnrollmentStatus;
 import cp.campus.campusTechHub.entity.Workshop;
 import cp.campus.campusTechHub.entity.WorkshopStatus;
+import cp.campus.campusTechHub.exceptions.BusinessRuleException;
 import cp.campus.campusTechHub.exceptions.ResourceNotFoundException;
 import cp.campus.campusTechHub.repository.EnrollmentRepository;
 import cp.campus.campusTechHub.repository.WorkshopRepository;
@@ -82,6 +83,14 @@ public class WorkshopService {
     @Transactional
     public WorkshopResponse update (@NotNull @Positive Long id,@NotNull @Valid WorkshopRequest request){
         Workshop workshop = findWorkshop(id);
+
+        int occupiedSeats = countActiveEnrollments(workshop.getId());
+
+        if (occupiedSeats > request.maxCapacity()){
+            throw  new BusinessRuleException("Cannot reduce max capacity to " + request.maxCapacity() + ": the workshop already has " + occupiedSeats + " active enrollments");
+        }
+
+
         workshop.update(
                 request.title().strip(),
                 request.description().strip(),
@@ -104,8 +113,8 @@ public class WorkshopService {
     }
 
     private WorkshopResponse toResponse(Workshop workshop){
-        Long occupied = enrollmentRepository.countByWorkshopIdAndStatus(workshop.getId(), EnrollmentStatus.ACTIVE);
-        int occupiedSeats = occupied.intValue();
+
+        int occupiedSeats = countActiveEnrollments(workshop.getId());
         int availableSeats = workshop.getMaxCapacity() - occupiedSeats;
 
         return new WorkshopResponse(
@@ -121,5 +130,11 @@ public class WorkshopService {
                 availableSeats
         );
     }
+
+    private int countActiveEnrollments(Long workshopId){
+        Long occupiedSeats = enrollmentRepository.countByWorkshopIdAndStatus(workshopId, EnrollmentStatus.ACTIVE);
+        return occupiedSeats.intValue();
+    }
+
 
 }
