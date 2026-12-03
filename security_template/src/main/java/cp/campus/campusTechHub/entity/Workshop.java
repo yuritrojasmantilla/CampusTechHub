@@ -1,5 +1,6 @@
 package cp.campus.campusTechHub.entity;
 
+import cp.campus.campusTechHub.exceptions.BusinessRuleException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -67,6 +68,9 @@ public class  Workshop {
     }
 
     public void changeStatus(WorkshopStatus newStatus){
+        if (this.status == WorkshopStatus.CANCELLED || this.status == WorkshopStatus.COMPLETED){
+            throw new BusinessRuleException("Workshop is already " + this.status + " and its status can no longer be changed");
+        }
         this.status = newStatus;
     }
 
