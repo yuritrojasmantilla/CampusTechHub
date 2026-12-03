@@ -91,7 +91,8 @@ public class WorkshopController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Workshop updated"),
             @ApiResponse(responseCode = "400", description = "Invalid data"),
-            @ApiResponse(responseCode = "404", description = "Workshop not found")
+            @ApiResponse(responseCode = "404", description = "Workshop not found"),
+            @ApiResponse(responseCode = "409", description = "Max capacity is lower than the active enrollments")
     })
     public ResponseEntity<WorkshopResponse> update(@PathVariable Long id, @Valid @RequestBody WorkshopRequest request){
         return ResponseEntity.ok(workshopService.update(id,request));
@@ -103,7 +104,8 @@ public class WorkshopController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Status updated"),
             @ApiResponse(responseCode = "400", description = "Invalid status"),
-            @ApiResponse(responseCode = "404", description = "Workshop not found")
+            @ApiResponse(responseCode = "404", description = "Workshop not found"),
+            @ApiResponse(responseCode = "409", description = "Workshop is already cancelled or completed")
     })
     public ResponseEntity<WorkshopResponse> changeStatus(@PathVariable Long id,
                                                          @Valid @RequestBody WorkshopStatusRequest request){
