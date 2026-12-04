@@ -24,15 +24,17 @@ public class UserService {
 
     @Transactional
     public UserResponse create(UserRequest request){
-        String email=request.email().strip().toLowerCase();
+        String email = request.email().strip().toLowerCase();
         if (userRepository.existsByEmail(email)){
             throw new BusinessRuleException("A user with --" + email + "-- already exists");
         }
-        User user = new User();
-        user.setName(request.name().strip());
-        user.setEmail(email);
-        user.setRole(request.role());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        User user = new User(
+                request.name().strip(),
+                email,
+                passwordEncoder.encode(request.password()),
+                request.role()
+        );
+
         User saved = userRepository.save(user);
         return toResponse(saved);
     }
