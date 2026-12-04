@@ -31,6 +31,7 @@ public class JwtKeyConfig {
         return new SecretKeySpec(keyBytes, "HmacSHA256");
     }
 
+    @Bean
     public JwtEncoder jwtEncoder(SecretKey secretKey) {
         return NimbusJwtEncoder
                 .withSecretKey(secretKey)
@@ -38,6 +39,7 @@ public class JwtKeyConfig {
                 .build();
     }
 
+    @Bean
     public JwtDecoder jwtDecoder(SecretKey secretKey,
                                  @Value("${app.jwt.issuer}") String issuer,
                                  @Value("${app.jwt.audience}") String audience) {
