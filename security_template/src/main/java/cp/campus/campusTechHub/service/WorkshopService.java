@@ -77,7 +77,7 @@ public class WorkshopService {
 
     private Workshop findWorkshop(Long id) {
         return workshopRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Workshop not found with id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el taller con id " + id));
     }
 
     @Transactional
@@ -87,7 +87,7 @@ public class WorkshopService {
         int occupiedSeats = countActiveEnrollments(workshop.getId());
 
         if (occupiedSeats > request.maxCapacity()){
-            throw  new BusinessRuleException("Cannot reduce max capacity to " + request.maxCapacity() + ": the workshop already has " + occupiedSeats + " active enrollments");
+            throw new BusinessRuleException("No se puede reducir la capacidad máxima a " + request.maxCapacity() + ": el taller ya tiene " + occupiedSeats + " inscripciones activas");
         }
 
 
