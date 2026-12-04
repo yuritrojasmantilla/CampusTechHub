@@ -5,20 +5,24 @@ import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    //Handles invalid request data and service validation errors -> 400
+    // Handles invalid arguments and service validation errors.
     @ExceptionHandler({
-            MethodArgumentNotValidException.class,
             ConstraintViolationException.class,
             IllegalArgumentException.class
     })
@@ -38,7 +42,36 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    //404 NotFound
+    // Handles invalid fields in request bodies.
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidation(
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request
+    ) {
+        List<String> errors = new ArrayList<>();
+
+        for (FieldError fieldError
+                : exception.getBindingResult().getFieldErrors()) {
+            errors.add(
+                    fieldError.getField() + ": "
+                            + fieldError.getDefaultMessage()
+            );
+        }
+
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", HttpStatus.BAD_REQUEST.value());
+        response.put("error", "Datos inválidos");
+        response.put("message", String.join(", ", errors));
+        response.put("path", request.getRequestURI());
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(response);
+    }
+
+    // Handles resources that do not exist.
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleResourceNotFound(
             ResourceNotFoundException exception,
@@ -57,7 +90,7 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    //409 Conflict
+    // Handles violations of business rules.
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<Map<String, Object>> handleBusinessRule(
             BusinessRuleException exception,
@@ -76,7 +109,7 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    //Conflicts with db operations.
+    // Handles conflicts between concurrent database operations.
     @ExceptionHandler(PessimisticLockingFailureException.class)
     public ResponseEntity<Map<String, Object>> handleConcurrencyConflict(
             HttpServletRequest request
@@ -86,8 +119,11 @@ public class GlobalExceptionHandler {
         response.put("timestamp", LocalDateTime.now());
         response.put("status", HttpStatus.CONFLICT.value());
         response.put("error", "Conflicto entre solicitudes");
-        response.put("message", "La información se actualizó mientras procesábamos tu solicitud, "
-                            + "por favor, vuelve a intentarlo.");
+        response.put(
+                "message",
+                "La información se actualizó mientras procesábamos "
+                        + "tu solicitud, por favor, vuelve a intentarlo."
+        );
         response.put("path", request.getRequestURI());
 
         return ResponseEntity
@@ -95,7 +131,7 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    //Handles invalid login credentials -> 401
+    // Handles invalid login credentials.
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Map<String, Object>> handleBadCredentials(
             HttpServletRequest request
@@ -110,6 +146,48 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
+                .body(response);
+    }
+
+    // Handles access denied by application code.
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessDenied(
+            HttpServletRequest request
+    ) {
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", HttpStatus.FORBIDDEN.value());
+        response.put("error", "Acceso denegado");
+        response.put(
+                "message",
+                "No tienes permisos para realizar esta acción"
+        );
+        response.put("path", request.getRequestURI());
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(response);
+    }
+
+    // Handles unexpected errors.
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleUnexpected(
+            HttpServletRequest request
+    ) {
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+        response.put("error", "Error interno del servidor");
+        response.put(
+                "message",
+                "Ocurrió un error inesperado, intenta de nuevo más tarde"
+        );
+        response.put("path", request.getRequestURI());
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(response);
     }
 }
