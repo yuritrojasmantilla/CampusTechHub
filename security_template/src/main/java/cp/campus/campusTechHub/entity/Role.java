@@ -1,6 +1,6 @@
 package cp.campus.campusTechHub.entity;
 
-public enum Rol {
+public enum Role {
     ADMIN,
     USER
 }
