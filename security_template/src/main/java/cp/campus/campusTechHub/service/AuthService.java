@@ -6,8 +6,9 @@ import cp.campus.campusTechHub.entity.User;
 import cp.campus.campusTechHub.repository.UserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -19,16 +20,15 @@ import java.util.Locale;
 public class AuthService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final String dummyPasswordHash;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+    public AuthService(UserRepository userRepository,
+                       AuthenticationManager authenticationManager,
                        JwtService jwtService) {
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
-        this.dummyPasswordHash = passwordEncoder.encode("Clave-simulada-para-comparacion");
     }
 
     public TokenResponse login(@NotNull @Valid LoginRequest request) {
@@ -36,18 +36,11 @@ public class AuthService {
 
         String email = request.email().strip().toLowerCase(Locale.ROOT);
 
-        User user = userRepository.findByEmail(email).orElse(null);
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(email, request.password()));
 
-        String hash = user == null
-                ? dummyPasswordHash
-                : user.getPasswordHash();
-
-        boolean passwordMatches = passwordEncoder.matches(
-                request.password(), hash);
-
-        if (user == null || !passwordMatches) {
-            throw new BadCredentialsException("Credenciales inválidas");
-        }
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
 
         return jwtService.generateToken(user);
     }

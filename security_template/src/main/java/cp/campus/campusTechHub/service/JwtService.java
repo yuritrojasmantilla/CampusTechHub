@@ -55,6 +55,7 @@ public class JwtService {
         String token = encoder.encode(JwtEncoderParameters.from(header, claims))
                 .getTokenValue();
 
-        return new TokenResponse(token, "Bearer", ttlSeconds);
+        return new TokenResponse(token, "Bearer", ttlSeconds,
+                user.getEmail(), user.getName(), user.getRole());
     }
 }
