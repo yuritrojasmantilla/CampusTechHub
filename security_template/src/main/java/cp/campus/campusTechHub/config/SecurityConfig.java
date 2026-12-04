@@ -1,5 +1,6 @@
 package cp.campus.campusTechHub.config;
 
+import cp.campus.campusTechHub.repository.UserRepository;
 import cp.campus.campusTechHub.security.JsonAccessDeniedHandler;
 import cp.campus.campusTechHub.security.JsonAuthenticationEntryPoint;
 import cp.campus.campusTechHub.security.JwtAuthenticationFilter;
@@ -39,7 +40,9 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   JwtDecoder jwtDecoder,
+                                                   UserRepository userRepository) throws Exception {
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
@@ -64,7 +67,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.GET,"/api/enrollments/my").hasRole("USER")
                                 .requestMatchers(HttpMethod.GET, "/api/workshops", "/api/workshops/*").hasAnyRole("ADMIN", "USER")
                                 .anyRequest().authenticated()
-                ).addFilterBefore(new JwtAuthenticationFilter(jwtDecoder),
+                ).addFilterBefore(new JwtAuthenticationFilter(jwtDecoder, userRepository),
                         UsernamePasswordAuthenticationFilter.class);
 
 

@@ -1,5 +1,7 @@
 package cp.campus.campusTechHub.security;
 
+import cp.campus.campusTechHub.entity.User;
+import cp.campus.campusTechHub.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,9 +20,11 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtDecoder jwtDecoder;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtDecoder jwtDecoder) {
+    public JwtAuthenticationFilter(JwtDecoder jwtDecoder, UserRepository userRepository) {
         this.jwtDecoder = jwtDecoder;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -37,21 +41,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             Jwt jwt = jwtDecoder.decode(token);
-            String userId = jwt.getSubject();
-            List<String> roles = jwt.getClaimAsStringList("roles");
-            if (roles == null) {
-                roles = List.of();
+            Long userId = Long.parseLong(jwt.getSubject());
+
+            User user = userRepository.findById(userId).orElse(null);
+            if (user == null) {
+                SecurityContextHolder.clearContext();
+                filterChain.doFilter(request, response);
+                return;
             }
 
-            List<SimpleGrantedAuthority> authorities = roles.stream()
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                    .toList();
+            List<SimpleGrantedAuthority> authorities =
+                    List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
 
             UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(userId, null, authorities);
+                    new UsernamePasswordAuthenticationToken(user.getId().toString(), null, authorities);
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
-        } catch (JwtException e) {
+        } catch (JwtException | NumberFormatException e) {
             SecurityContextHolder.clearContext();
             filterChain.doFilter(request, response);
             return;
