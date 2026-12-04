@@ -1,5 +1,6 @@
 package cp.campus.campusTechHub.entity;
 
+import cp.campus.campusTechHub.exceptions.BusinessRuleException;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,5 +35,13 @@ public class Enrollment {
     public Enrollment(User user, Workshop workshop) {
         this.user = user;
         this.workshop = workshop;
+    }
+
+    public void cancel() {
+        if (status != EnrollmentStatus.ACTIVE) {
+            throw new BusinessRuleException("Solo se pueden cancelar inscripciones activas");
+        }
+
+        this.status = EnrollmentStatus.CANCELLED;
     }
 }
