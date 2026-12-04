@@ -12,7 +12,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
-import org.aspectj.apache.bcel.generic.RET;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -48,7 +47,6 @@ public class WorkshopController {
             @ApiResponse(
                     responseCode = "400",
                     description = "Invalid data"
-                    // schema
             )
     })
     public ResponseEntity<WorkshopResponse> create(@Valid @RequestBody WorkshopRequest request){
