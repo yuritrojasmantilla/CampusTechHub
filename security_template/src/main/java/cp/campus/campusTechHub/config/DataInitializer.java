@@ -21,11 +21,12 @@ public class DataInitializer {
             if (userRepository.existsByRole(Role.ADMIN)){
                 return;
             }
-            User user = new User();
-            user.setName("Administrador");
-            user.setEmail(email.strip().toLowerCase());
-            user.setRole(Role.ADMIN);
-            user.setPasswordHash(passwordEncoder.encode(password));
+            User user = new User(
+                    "Administrador",
+                    email.strip().toLowerCase(),
+                    passwordEncoder.encode(password),
+                    Role.ADMIN
+            );
             userRepository.save(user);
 
         };
