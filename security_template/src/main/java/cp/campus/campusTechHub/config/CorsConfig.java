@@ -1,4 +1,4 @@
-package cp.campus.campusTechHub.security;
+package cp.campus.campusTechHub.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
