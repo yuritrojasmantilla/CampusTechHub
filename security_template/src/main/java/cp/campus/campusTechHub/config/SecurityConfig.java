@@ -2,6 +2,7 @@ package cp.campus.campusTechHub.config;
 
 import cp.campus.campusTechHub.security.JsonAccessDeniedHandler;
 import cp.campus.campusTechHub.security.JsonAuthenticationEntryPoint;
+import cp.campus.campusTechHub.security.JwtAuthenticationFilter;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,8 +11,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -30,7 +33,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
@@ -55,8 +58,8 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.GET,"/api/enrollments/my").hasRole("USER")
                                 .requestMatchers(HttpMethod.GET, "/api/workshops", "/api/workshops/*").hasAnyRole("ADMIN", "USER")
                                 .anyRequest().authenticated()
-
-                        );
+                ).addFilterBefore(new JwtAuthenticationFilter(jwtDecoder),
+                        UsernamePasswordAuthenticationFilter.class);
 
 
         return http.build();
