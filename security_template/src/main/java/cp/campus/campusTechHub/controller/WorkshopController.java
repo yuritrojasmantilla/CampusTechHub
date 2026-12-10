@@ -1,9 +1,7 @@
 package cp.campus.campusTechHub.controller;
 
 
-import cp.campus.campusTechHub.dto.WorkshopRequest;
-import cp.campus.campusTechHub.dto.WorkshopResponse;
-import cp.campus.campusTechHub.dto.WorkshopStatusRequest;
+import cp.campus.campusTechHub.dto.*;
 import cp.campus.campusTechHub.entity.WorkshopStatus;
 import cp.campus.campusTechHub.service.WorkshopService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -109,6 +107,5 @@ public class WorkshopController {
                                                          @Valid @RequestBody WorkshopStatusRequest request){
         return ResponseEntity.ok(workshopService.changeStatus(id,request));
     }
-
 
 }

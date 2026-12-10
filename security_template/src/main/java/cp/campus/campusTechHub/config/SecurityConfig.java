@@ -57,6 +57,7 @@ public class SecurityConfig {
                                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/api/workshops/*/resources").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.POST, "/api/workshops").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.PUT, "/api/workshops/*").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.PATCH, "/api/workshops/*/status").hasRole("ADMIN")
@@ -66,6 +67,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.DELETE, "/api/workshops/*/enroll").hasRole("USER")
                                 .requestMatchers(HttpMethod.GET,"/api/enrollments/my").hasRole("USER")
                                 .requestMatchers(HttpMethod.GET, "/api/workshops", "/api/workshops/*").hasAnyRole("ADMIN", "USER")
+                                .requestMatchers(HttpMethod.GET, "/api/workshops/*/resources").hasAnyRole("ADMIN", "USER")
                                 .anyRequest().authenticated()
                 ).addFilterBefore(new JwtAuthenticationFilter(jwtDecoder, userRepository),
                         UsernamePasswordAuthenticationFilter.class);

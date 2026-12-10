@@ -1,0 +1,37 @@
+package cp.campus.campusTechHub.entity;
+
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+
+@Entity
+@Table(name = "workshop_resource")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class WorkshopResource {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String title;
+
+    @Column(nullable = false, length = 255)
+    private String resourceUrl;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY) // A workshop can have many enrollments.
+    @JoinColumn(name = "workshop_id", nullable = false)
+    private Workshop workshop;
+
+    public WorkshopResource(String title, String resourceUrl, Workshop workshop) {
+        this.title = title;
+        this.resourceUrl = resourceUrl;
+        this.workshop = workshop;
+    }
+
+
+
+}
